@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Game, W, D, N, TYPES, shapeCells, armToGrid, LOCK_DELAY } from './logic.js';
-import { sfx } from './audio.js';
-import { music } from './music.js';
+import { Game, W, D, N, TYPES, shapeCells, armToGrid, LOCK_DELAY } from './logic.js?v=2';
+import { sfx } from './audio.js?v=2';
+import { music } from './music.js?v=2';
 
 // ---------------------------------------------------------------- constants
 const HALF = (N - 1) / 2;
