@@ -1,5 +1,5 @@
 // Leaderboard client for the Google Sheets / Apps Script backend.
-import { SCORES_URL } from './config.js?v=4';
+import { SCORES_URL } from './config.js?v=5';
 
 async function getJSON(res) {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
