@@ -29,6 +29,7 @@ It also runs as-is on GitHub Pages. There's no build step: three.js loads from a
 | Spin core left / right | A or Q / D or E | ↺ ↻ buttons, or swipe left / right |
 | Pause | P or Esc | ⏸ |
 | Sound | M | 🔊 |
+| Music | N | 🎵 |
 
 ## Rules
 
@@ -43,5 +44,6 @@ It also runs as-is on GitHub Pages. There's no build step: three.js loads from a
 
 - `src/logic.js` holds the game rules as plain JS with no rendering, so they can be tested in Node.
 - `src/main.js` draws everything with three.js: the jellybean blocks, the springy jiggle, the core spin, sprinkles and the HUD.
-- `src/audio.js` makes the sounds with WebAudio, so there are no sound files.
+- `src/audio.js` makes the sound effects with WebAudio, so there are no sound files.
+- `src/music.js` plays "Jelly Bounce", an original chiptune that the game synthesizes live (pulse-wave lead, arpeggios, triangle bass and noise drums). It speeds up as you level up.
 - `test/logic.test.js` has the rule tests. Run them with `npm test` (Node 18+).

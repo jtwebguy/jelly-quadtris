@@ -17,6 +17,12 @@ function ensure() {
   return ctx;
 }
 
+// Shared context + master volume for the music module.
+export function audioOut() {
+  const c = ensure();
+  return c ? { ctx: c, master } : null;
+}
+
 function blip({ f0 = 440, f1 = f0, dur = 0.08, type = 'sine', vol = 0.5, delay = 0 }) {
   const c = ensure();
   if (!c || muted) return;

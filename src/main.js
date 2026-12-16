@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Game, W, D, N, TYPES, shapeCells, armToGrid, LOCK_DELAY } from './logic.js';
 import { sfx } from './audio.js';
+import { music } from './music.js';
 
 // ---------------------------------------------------------------- constants
 const HALF = (N - 1) / 2;
@@ -540,6 +541,9 @@ function startGame() {
   syncBlocks();
   state = 'play';
   overlay.classList.remove('show');
+  music.stop();
+  music.setLevel(1);
+  music.start(true);
 }
 
 function wobbleAll(amount) { for (const m of blocks.values()) kick(m, amount * (0.6 + Math.random() * 0.8)); }
@@ -604,6 +608,7 @@ function handleEvents() {
       }
       case 'levelup':
         sfx.level();
+        music.setLevel(e.level);
         setTimeout(() => showBanner(`Level ${e.level}`), 500);
         break;
       case 'spawn':
@@ -611,6 +616,7 @@ function handleEvents() {
         break;
       case 'gameover':
         sfx.over();
+        music.stop();
         state = 'over';
         if (game.score > best) {
           best = game.score;
@@ -645,12 +651,13 @@ const held = new Map(); // action -> repeat timer
 const KEYMAP = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'rot', KeyX: 'rot', KeyZ: 'rotL',
   Space: 'drop', KeyA: 'spinL', KeyQ: 'spinL', KeyD: 'spinR', KeyE: 'spinR', KeyP: 'pause', Escape: 'pause',
-  KeyM: 'mute', Enter: 'start',
+  KeyM: 'mute', KeyN: 'music', Enter: 'start',
 };
 const DAS = 0.15, ARR = 0.045, SOFT = 0.035;
 
 function press(action) {
   if (action === 'mute') { toggleMute(); return; }
+  if (action === 'music') { toggleMusic(); return; }
   if (action === 'start') { if (state !== 'play') { state === 'pause' ? togglePause() : startGame(); } return; }
   if (action === 'pause') { togglePause(); return; }
   if (state !== 'play') return;
@@ -716,6 +723,13 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 $('play').addEventListener('click', () => { if (state === 'pause') togglePause(); else startGame(); });
 $('pause').addEventListener('click', () => togglePause());
 $('mute').addEventListener('click', () => toggleMute());
+$('music').addEventListener('click', () => toggleMusic());
+function toggleMusic() {
+  const on = music.toggle();
+  $('music').classList.toggle('off', !on);
+  if (on && state === 'play') music.start(); else if (!on) music.stop();
+}
+if (!music.enabled) $('music').classList.add('off');
 function toggleMute() { const m = sfx.toggle(); $('mute').innerHTML = m ? '&#x1F507;' : '&#x1F50A;'; }
 if (sfx.muted) $('mute').innerHTML = '&#x1F507;';
 
@@ -723,6 +737,7 @@ function togglePause() {
   if (state === 'play') {
     state = 'pause';
     held.clear();
+    music.stop();
     $('ov-title').textContent = 'Paused';
     $('ov-sub').textContent = 'Take a jelly break.';
     $('play').textContent = 'Resume';
@@ -730,6 +745,7 @@ function togglePause() {
   } else if (state === 'pause') {
     state = 'play';
     overlay.classList.remove('show');
+    music.start();
   }
 }
 

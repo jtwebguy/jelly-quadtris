@@ -147,6 +147,8 @@ kbd {
   cursor: pointer;
 }
 
+.corner button.off { opacity: 0.4; text-decoration: line-through; }
+
 #touch {
   display: none;
   position: fixed;
