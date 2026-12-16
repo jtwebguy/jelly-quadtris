@@ -41,6 +41,15 @@ It also runs as-is on GitHub Pages. There's no build step: three.js loads from a
 - Scoring follows the usual Tetris values (100 / 300 / 500 / 800 × level), plus points for soft and hard drops. You level up every 10 lines, and pieces fall faster at each level.
 - The **Sides** mini-map shows how full each well is. The coloured edges on the core help you keep track of which side is which.
 
+## itch.io build
+
+```bash
+npm install
+npm run build:itch   # -> dist/jelly-quadtris-itch.zip
+```
+
+The zip is self-contained, with three.js and the Fredoka font bundled, and `index.html` sits at the top level. Upload it on itch.io as an HTML game.
+
 ## Leaderboard
 
 Scores are saved to a Google Sheet through a small Apps Script web app (`apps-script/Code.gs`). Each browser gets a random player ID, stored on the device, and keeps one row on the sheet's first tab: its best score. The columns are Date, Name, Score, Lines, Level and Player ID. A lower score doesn't add a row, and saving under a new name renames the same row. The script also serves the top 10 as JSON and highlights your own entry, without showing anyone else's ID. To connect it:

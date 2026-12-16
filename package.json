@@ -1,1 +1,14 @@
-{"name":"jelly-quadtris","version":"1.0.0","type":"module","private":true,"scripts":{"test":"node --test test/*.test.js"}}
+{
+  "name": "jelly-quadtris",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build:itch": "node tools/build-itch.mjs"
+  },
+  "devDependencies": {
+    "three": "0.170.0",
+    "@fontsource/fredoka": "^5.0.0"
+  }
+}

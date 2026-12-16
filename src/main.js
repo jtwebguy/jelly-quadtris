@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Game, W, D, N, TYPES, shapeCells, armToGrid, LOCK_DELAY, STONE, STALE_TIME } from './logic.js?v=7';
-import { sfx } from './audio.js?v=7';
-import { music } from './music.js?v=7';
-import { leaderboard } from './leaderboard.js?v=7';
+import { Game, W, D, N, TYPES, shapeCells, armToGrid, LOCK_DELAY, STONE, STALE_TIME } from './logic.js?v=8';
+import { sfx } from './audio.js?v=8';
+import { music } from './music.js?v=8';
+import { leaderboard } from './leaderboard.js?v=8';
 
 // ---------------------------------------------------------------- constants
 const HALF = (N - 1) / 2;
