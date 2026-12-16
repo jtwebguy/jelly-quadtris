@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Game, W, D, N, TYPES, shapeCells, armToGrid, LOCK_DELAY } from './logic.js?v=2';
-import { sfx } from './audio.js?v=2';
-import { music } from './music.js?v=2';
+import { Game, W, D, N, TYPES, shapeCells, armToGrid, LOCK_DELAY, STONE, STALE_TIME } from './logic.js?v=3';
+import { sfx } from './audio.js?v=3';
+import { music } from './music.js?v=3';
 
 // ---------------------------------------------------------------- constants
 const HALF = (N - 1) / 2;
@@ -88,6 +88,34 @@ function jellyMaterial(hex) {
   });
 }
 const MATS = [null, ...TYPES.map((t) => jellyMaterial(PIECE_COLORS[t]))];
+// Each physical side of the core gets its own copy of the jelly materials so a
+// neglected side can fade toward gray on its own.
+const STALE_GRAY = new THREE.Color('#a29ea8');
+const SIDE_MATS = [0, 1, 2, 3].map(() => [null, ...TYPES.map((t) => {
+  const m = jellyMaterial(PIECE_COLORS[t]);
+  m.userData.base = new THREE.Color(PIECE_COLORS[t]);
+  m.userData.sheenBase = m.sheenColor.clone();
+  return m;
+})]);
+const sideFade = [-1, -1, -1, -1];
+function fadeSide(id, f) {
+  if (Math.abs(sideFade[id] - f) < 0.002) return;
+  sideFade[id] = f;
+  const e = f * f * (3 - 2 * f) * 0.92; // smooth, and never quite as flat as real stone
+  for (let i = 1; i < SIDE_MATS[id].length; i++) {
+    const m = SIDE_MATS[id][i];
+    m.color.copy(m.userData.base).lerp(STALE_GRAY, e);
+    m.emissive.copy(m.color);
+    m.emissiveIntensity = 0.14 * (1 - e);
+    m.sheenColor.copy(m.userData.sheenBase).lerp(STALE_GRAY, e);
+    m.roughness = 0.16 + 0.3 * e;
+    m.attenuationColor.copy(m.color);
+  }
+}
+const STONE_MAT = new THREE.MeshPhysicalMaterial({
+  color: '#8d8894', roughness: 0.78, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.6,
+});
+MATS[STONE] = STONE_MAT;
 const GHOST_MATS = [null, ...TYPES.map((t) => new THREE.MeshBasicMaterial({
   color: PIECE_COLORS[t], transparent: true, opacity: 0.22, depthWrite: false,
 }))];
@@ -196,8 +224,9 @@ for (let k = 0; k < 4; k++) {
 }
 
 // ---------------------------------------------------------------- springs / jiggle
-function makeBlock(color) {
-  const m = new THREE.Mesh(blockGeo, MATS[color]);
+function makeBlock(color, sideId = -1) {
+  const mat = color === STONE ? STONE_MAT : (sideId >= 0 ? SIDE_MATS[sideId][color] : MATS[color]);
+  const m = new THREE.Mesh(blockGeo, mat);
   m.castShadow = true;
   m.receiveShadow = true;
   m.userData = { color, s: 0, v: 0, off: new THREE.Vector2(), base: new THREE.Vector2() };
@@ -227,6 +256,13 @@ function stepJiggle(m, dt) {
 
 // ---------------------------------------------------------------- locked blocks
 const blocks = new Map(); // grid index -> mesh
+// Which physical side (0..3, fixed to the core) a screen cell belongs to right now.
+function screenArm(r, c) {
+  if (r < D) return 0;
+  if (r >= D + W) return 2;
+  return c < D ? 1 : 3;
+}
+function sideIdOf(r, c) { return (screenArm(r, c) + orient) % 4; }
 function placeBlock(m, r, c) {
   const [x, y] = cellLocal(r, c);
   m.userData.base.set(x, y);
@@ -243,7 +279,7 @@ function syncBlocks() {
     }
     if (!m || m.userData.color !== v) {
       if (m) board.remove(m);
-      m = makeBlock(v);
+      m = makeBlock(v, sideIdOf(Math.floor(i / N), i % N));
       board.add(m);
       blocks.set(i, m);
     }
@@ -482,7 +518,21 @@ function drawMap() {
     g.fillStyle = 'rgba(120,80,150,0.10)';
     roundRect(g, x, y, w, hh, 6); g.fill();
     const f = h[k];
-    g.fillStyle = f > 0.75 ? '#ff3b5c' : col;
+    const stale = game.staleness()[k];
+    const fade = new THREE.Color(col).lerp(STALE_GRAY, stale * stale * (3 - 2 * stale));
+    g.fillStyle = f > 0.75 ? '#ff3b5c' : '#' + fade.getHexString();
+    // countdown to going stale along the outer edge of each side
+    const left = 1 - stale;
+    g.save();
+    g.strokeStyle = left < 0.33 ? '#ff3b5c' : 'rgba(120,80,150,0.55)';
+    g.lineWidth = 3; g.lineCap = 'round';
+    g.beginPath();
+    if (d === 'up') { g.moveTo(x + 5, y + 4); g.lineTo(x + 5 + (w - 10) * left, y + 4); }
+    if (d === 'down') { g.moveTo(x + 5, y + hh - 4); g.lineTo(x + 5 + (w - 10) * left, y + hh - 4); }
+    if (d === 'left') { g.moveTo(x + 4, y + 5); g.lineTo(x + 4, y + 5 + (hh - 10) * left); }
+    if (d === 'right') { g.moveTo(x + w - 4, y + 5); g.lineTo(x + w - 4, y + 5 + (hh - 10) * left); }
+    if (left > 0.01) g.stroke();
+    g.restore();
     if (f > 0) {
       if (d === 'up') { roundRect(g, x, y + hh * (1 - f), w, hh * f, 5); }
       if (d === 'down') { roundRect(g, x, y, w, hh * f, 5); }
@@ -604,6 +654,15 @@ function handleEvents() {
         camShake.vy -= 4 * e.total;
         const words = ['', 'Sweet!', 'Double Yum!', 'Triple Treat!', 'QUADTRIS!'];
         showBanner(words[Math.min(e.total, 4)] + (e.arms > 1 ? ` ×${e.arms}` : ''));
+        break;
+      }
+      case 'stale': {
+        sfx.stale();
+        needSync = true;
+        syncBlocks();
+        for (const [r, c] of e.cells) { const m = blocks.get(r * N + c); if (m) kick(m, 5); }
+        camShake.vx += 3;
+        showBanner('Gone stale!');
         break;
       }
       case 'levelup':
@@ -778,6 +837,8 @@ function frameLoop(now) {
   blinkT -= dt;
   if (blinkT < 0) { face.material.map = faceBlink; if (blinkT < -0.12) { face.material.map = faceOpen; blinkT = 2 + Math.random() * 4; } }
 
+  const st = game.staleness();
+  for (let id = 0; id < 4; id++) fadeSide(id, st[(id - orient + 4) % 4]);
   for (const m of blocks.values()) stepJiggle(m, dt);
   updatePiece(dt);
   updatePops(dt);

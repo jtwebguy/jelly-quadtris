@@ -52,6 +52,7 @@ export const sfx = {
     const notes = [523, 659, 784, 1047, 1319];
     for (let i = 0; i < Math.min(n + 1, 5); i++) blip({ f0: notes[i], f1: notes[i] * 1.01, dur: 0.18, type: 'triangle', vol: 0.3, delay: i * 0.07 });
   },
+  stale: () => { blip({ f0: 180, f1: 70, dur: 0.35, type: 'sawtooth', vol: 0.18 }); blip({ f0: 90, f1: 50, dur: 0.4, type: 'square', vol: 0.1, delay: 0.05 }); },
   level: () => [392, 523, 659, 784].forEach((f, i) => blip({ f0: f, dur: 0.15, type: 'square', vol: 0.1, delay: i * 0.08 })),
   over: () => [392, 330, 262, 196].forEach((f, i) => blip({ f0: f, f1: f * 0.97, dur: 0.3, type: 'triangle', vol: 0.3, delay: i * 0.16 })),
   toggle() {

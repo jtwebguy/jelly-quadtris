@@ -35,6 +35,7 @@ It also runs as-is on GitHub Pages. There's no build step: three.js loads from a
 
 - The core is 8×8 and each side's well is 8 wide and 10 deep.
 - A full row in any well clears, and the blocks further out slide in toward the core.
+- **Stale sides:** each side has a 30-second timer that restarts whenever a piece lands on it. While a side is left alone, its jellybeans slowly fade to gray. At 30 seconds they turn to stone, and a row with stone in it never clears. The countdown bars on the **Sides** mini-map show how long each side has left.
 - You can't spin the core if a stack would overlap the falling piece.
 - The game ends when a new piece can't fit on the side that's facing up.
 - Scoring follows the usual Tetris values (100 / 300 / 500 / 800 × level), plus points for soft and hard drops. You level up every 10 lines, and pieces fall faster at each level.

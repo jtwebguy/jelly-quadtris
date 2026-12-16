@@ -29,6 +29,8 @@ const SHAPES = {
 const KICKS = [[0, 0], [0, -1], [0, 1], [0, -2], [0, 2], [-1, 0], [-1, -1], [-1, 1], [1, 0]];
 const LINE_SCORE = [0, 100, 300, 500, 800];
 export const LOCK_DELAY = 0.5;
+export const STALE_TIME = 30;   // seconds a side can go without a new piece before it turns to stone
+export const STONE = 8;         // grid value for stale gray blocks (never clear)
 const MAX_LOCK_RESETS = 15;
 
 export function shapeCells(type, rot = 0) {
@@ -88,8 +90,28 @@ export class Game {
     this.fallT = 0;
     this.lockT = 0;
     this.lockResets = 0;
+    this.sideAge = [0, 0, 0, 0]; // seconds since each screen side (k as in armToGrid) last got a piece
     this.events = [];
     this.spawn();
+  }
+
+  // 0..1 how far each screen side is toward going stale.
+  staleness() {
+    return this.sideAge.map((a) => Math.min(1, a / STALE_TIME));
+  }
+
+  // Turn every coloured block on side k into stone.
+  petrify(k) {
+    const cells = [];
+    for (let r = 0; r < D; r++) {
+      for (let c = D; c < D + W; c++) {
+        const [gr, gc] = armToGrid(k, r, c);
+        const v = this.get(gr, gc);
+        if (v && v !== STONE) { this.set(gr, gc, STONE); cells.push([gr, gc]); }
+      }
+    }
+    if (cells.length) this.events.push({ type: 'stale', arm: k, cells });
+    return cells.length;
   }
 
   // ---------- grid helpers ----------
@@ -236,6 +258,9 @@ export class Game {
       return false;
     }
     if (this.onGround()) this.touchLock(); else this.lockT = 0;
+    // Side ages travel with the sides. CW moves top(0)->right(3), left(1)->top(0), etc.
+    const a = this.sideAge;
+    this.sideAge = dir > 0 ? [a[1], a[2], a[3], a[0]] : [a[3], a[0], a[1], a[2]];
     this.events.push({ type: 'board', dir });
     return true;
   }
@@ -250,6 +275,7 @@ export class Game {
       this.set(r, c, color);
     }
     this.piece = null;
+    this.sideAge[0] = 0; // the side facing up just got fed
     this.events.push({ type: 'lock', cells, color });
     if (above) { this.gameOver(); return; }
     const res = this.clearLines();
@@ -277,7 +303,8 @@ export class Game {
         let ok = true;
         for (let c = D; c < D + W; c++) {
           const [gr, gc] = armToGrid(k, r, c);
-          if (!this.get(gr, gc)) { ok = false; break; }
+          const v = this.get(gr, gc);
+          if (!v || v === STONE) { ok = false; break; }
         }
         if (ok) full.push(r);
       }
@@ -309,6 +336,10 @@ export class Game {
   // Advance time. Returns nothing; inspect this.events for what happened.
   tick(dt) {
     if (this.over || !this.piece) return;
+    for (let k = 0; k < 4; k++) {
+      this.sideAge[k] += dt;
+      if (this.sideAge[k] >= STALE_TIME) this.petrify(k);
+    }
     const interval = gravityInterval(this.level);
     this.fallT += dt;
     while (this.fallT >= interval) {

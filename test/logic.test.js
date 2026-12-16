@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Game, W, D, N, inPlus, inCore, armToGrid, TYPES } from '../src/logic.js';
+import { Game, W, D, N, inPlus, inCore, armToGrid, TYPES, STALE_TIME, STONE } from '../src/logic.js';
 
 function freshGame(type = 'O') {
   const g = new Game({ seed: 42 });
@@ -132,4 +132,42 @@ test('stacks on other sides keep the game alive after rotating', () => {
   let singleDrops = 0;
   for (let i = 0; i < 400 && !single.over; i++) { single.hardDrop(); singleDrops++; }
   assert.ok(drops > singleDrops, `${drops} vs ${singleDrops}`);
+});
+
+test('a side left alone for STALE_TIME turns its blocks to stone', () => {
+  const g = freshGame('I');
+  g.set(D, D + W, 3);                  // a block on the right side
+  g.sideAge = [0, 0, 0, STALE_TIME - 0.1];
+  g.piece.r = -1;                      // keep the falling piece airborne
+  g.fallT = -1e9;
+  g.tick(0.05);
+  assert.equal(g.get(D, D + W), 3, 'not yet');
+  g.tick(0.1);
+  assert.equal(g.get(D, D + W), STONE);
+  assert.ok(g.events.some((e) => e.type === 'stale' && e.arm === 3));
+});
+
+test('landing a piece resets the side facing up', () => {
+  const g = freshGame('O');
+  g.sideAge = [20, 20, 20, 20];
+  g.hardDrop();
+  assert.equal(g.sideAge[0], 0);
+  assert.equal(g.sideAge[1], 20);
+});
+
+test('side ages rotate with the board', () => {
+  const g = freshGame('I');
+  g.sideAge = [0, 1, 2, 3];
+  assert.ok(g.rotateBoard(1));
+  assert.deepEqual(g.sideAge, [1, 2, 3, 0]); // old top is now on the right
+  assert.ok(g.rotateBoard(-1));
+  assert.deepEqual(g.sideAge, [0, 1, 2, 3]);
+});
+
+test('rows containing stone never clear', () => {
+  const g = freshGame('O');
+  for (let c = D; c < D + W; c++) g.set(D - 1, c, 2);
+  g.set(D - 1, D, STONE);
+  const res = g.clearLines();
+  assert.equal(res.total, 0);
 });
