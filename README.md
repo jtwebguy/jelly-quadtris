@@ -1,0 +1,45 @@
+# Jelly Quadtris 🍬
+
+Four-sided Tetris made of glossy jellybeans, built with [three.js](https://threejs.org).
+
+A squishy jelly core sits in the middle of the board with a well on each of its four sides. Pieces always drop from the top, onto whichever side of the core is facing up. Spin the core to choose which side catches the next piece, and fill rows on all four sides to keep any one stack from reaching the top.
+
+## Play
+
+Open `index.html` through any static web server, for example:
+
+```bash
+npx serve .
+# or
+python3 -m http.server
+```
+
+It also runs as-is on GitHub Pages. There's no build step: three.js loads from a CDN through an import map.
+
+## Controls
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Move | ← → | ◀ ▶ |
+| Rotate piece | ↑ or X (Z rotates back) | ⟳ button, or tap the board |
+| Soft drop | ↓ | ▼ |
+| Hard drop | Space | ⤓ button, or swipe down |
+| Spin core left / right | A or Q / D or E | ↺ ↻ buttons, or swipe left / right |
+| Pause | P or Esc | ⏸ |
+| Sound | M | 🔊 |
+
+## Rules
+
+- The core is 8×8 and each side's well is 8 wide and 10 deep.
+- A full row in any well clears, and the blocks further out slide in toward the core.
+- You can't spin the core if a stack would overlap the falling piece.
+- The game ends when a new piece can't fit on the side that's facing up.
+- Scoring follows the usual Tetris values (100 / 300 / 500 / 800 × level), plus points for soft and hard drops. You level up every 10 lines, and pieces fall faster at each level.
+- The **Sides** mini-map shows how full each well is. The coloured edges on the core help you keep track of which side is which.
+
+## Code
+
+- `src/logic.js` holds the game rules as plain JS with no rendering, so they can be tested in Node.
+- `src/main.js` draws everything with three.js: the jellybean blocks, the springy jiggle, the core spin, sprinkles and the HUD.
+- `src/audio.js` makes the sounds with WebAudio, so there are no sound files.
+- `test/logic.test.js` has the rule tests. Run them with `npm test` (Node 18+).

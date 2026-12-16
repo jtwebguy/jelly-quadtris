@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Jelly Quadtris</title>
+  <meta name="description" content="Four-sided jellybean Tetris in three.js. Rotate the core to choose which side catches the next piece.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <aside class="panel left">
+    <h1>Jelly<br><span>Quadtris</span></h1>
+    <div class="stat"><label>Score</label><b id="score">0</b></div>
+    <div class="stat"><label>Level</label><b id="level">1</b></div>
+    <div class="stat"><label>Lines</label><b id="lines">0</b></div>
+    <div class="stat small"><label>Best</label><b id="best">0</b></div>
+  </aside>
+
+  <aside class="panel right">
+    <label>Next</label>
+    <canvas id="next" width="160" height="300"></canvas>
+    <label>Sides</label>
+    <canvas id="map" width="160" height="160"></canvas>
+  </aside>
+
+  <div id="banner"></div>
+
+  <div id="overlay" class="show">
+    <div class="card">
+      <h2 id="ov-title">Jelly Quadtris</h2>
+      <p id="ov-sub">Tetris with four sides. Pieces always drop from the top &mdash; spin the jelly core to choose which side catches them.</p>
+      <ul class="keys">
+        <li><kbd>&larr;</kbd><kbd>&rarr;</kbd> move</li>
+        <li><kbd>&uarr;</kbd> / <kbd>X</kbd> rotate piece &middot; <kbd>Z</kbd> rotate back</li>
+        <li><kbd>&darr;</kbd> soft drop &middot; <kbd>Space</kbd> hard drop</li>
+        <li><kbd>A</kbd>/<kbd>Q</kbd> spin core left &middot; <kbd>D</kbd>/<kbd>E</kbd> spin core right</li>
+        <li><kbd>P</kbd> pause &middot; <kbd>M</kbd> sound</li>
+      </ul>
+      <button id="play">Play</button>
+    </div>
+  </div>
+
+  <div id="touch">
+    <button data-k="spinL" class="spin" aria-label="Spin core left">&#x21BA;</button>
+    <button data-k="left" aria-label="Move left">&#x25C0;</button>
+    <button data-k="rot" aria-label="Rotate piece">&#x27F3;</button>
+    <button data-k="down" aria-label="Soft drop">&#x25BC;</button>
+    <button data-k="drop" aria-label="Hard drop">&#x2913;</button>
+    <button data-k="right" aria-label="Move right">&#x25B6;</button>
+    <button data-k="spinR" class="spin" aria-label="Spin core right">&#x21BB;</button>
+  </div>
+
+  <div class="corner">
+    <button id="mute" aria-label="Toggle sound">&#x1F50A;</button>
+    <button id="pause" aria-label="Pause">&#x23F8;</button>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
