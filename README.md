@@ -43,13 +43,15 @@ It also runs as-is on GitHub Pages. There's no build step: three.js loads from a
 
 ## Leaderboard
 
-Scores are saved to a Google Sheet through a small Apps Script web app (`apps-script/Code.gs`). It adds rows of Date, Name, Score, Lines and Level to the sheet's first tab, and serves the top 10 as JSON. To connect it:
+Scores are saved to a Google Sheet through a small Apps Script web app (`apps-script/Code.gs`). Each browser gets a random player ID, stored on the device, and keeps one row on the sheet's first tab: its best score. The columns are Date, Name, Score, Lines, Level and Player ID. A lower score doesn't add a row, and saving under a new name renames the same row. The script also serves the top 10 as JSON and highlights your own entry, without showing anyone else's ID. To connect it:
 
 1. Open the sheet, then **Extensions → Apps Script**, paste in `apps-script/Code.gs` and save.
 2. **Deploy → New deployment → Web app**, with *Execute as: Me* and *Who has access: Anyone*.
 3. Put the `/exec` URL into `src/config.js`.
 
-The leaderboard stays hidden while `SCORES_URL` is empty. Scores are sent by the browser, so someone determined could submit a fake one. The script rejects impossible scores, limits each name to one save every 10 seconds, and blocks spreadsheet formulas in names.
+To update the script later, paste in the new code, then go to **Deploy → Manage deployments → Edit → Version: New version → Deploy**. The URL stays the same.
+
+The leaderboard stays hidden while `SCORES_URL` is empty. Scores are sent by the browser, so someone determined could submit a fake one. The script rejects impossible scores, limits each player to one save every 10 seconds, and blocks spreadsheet formulas in names.
 
 ## Code
 

@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Game, W, D, N, TYPES, shapeCells, armToGrid, LOCK_DELAY, STONE, STALE_TIME } from './logic.js?v=5';
-import { sfx } from './audio.js?v=5';
-import { music } from './music.js?v=5';
-import { leaderboard } from './leaderboard.js?v=5';
+import { Game, W, D, N, TYPES, shapeCells, armToGrid, LOCK_DELAY, STONE, STALE_TIME } from './logic.js?v=6';
+import { sfx } from './audio.js?v=6';
+import { music } from './music.js?v=6';
+import { leaderboard } from './leaderboard.js?v=6';
 
 // ---------------------------------------------------------------- constants
 const HALF = (N - 1) / 2;
@@ -823,7 +823,17 @@ let lastRun = null;
 let savedName = '';
 try { savedName = localStorage.getItem('jq-name') || ''; } catch (e) { /* storage unavailable */ }
 
-function renderBoard(scores, me = null) {
+function boardRow(s, rankLabel = null) {
+  const li = document.createElement('li');
+  const n = document.createElement('span'); n.className = 'n'; n.textContent = s.name;
+  const v = document.createElement('span'); v.className = 's'; v.textContent = Number(s.score).toLocaleString();
+  li.append(n, v);
+  if (rankLabel) { li.classList.add('outside'); li.dataset.rank = rankLabel; }
+  return li;
+}
+
+// scores come flagged with `me` by the server; `you` is this player's own entry if outside the list
+function renderBoard(scores, me = null, you = null) {
   const list = $('lb-list');
   list.textContent = '';
   if (!scores.length) {
@@ -833,14 +843,17 @@ function renderBoard(scores, me = null) {
     list.appendChild(li);
     return;
   }
+  let shown = false;
   scores.forEach((s) => {
-    const li = document.createElement('li');
-    const n = document.createElement('span'); n.className = 'n'; n.textContent = s.name;
-    const v = document.createElement('span'); v.className = 's'; v.textContent = Number(s.score).toLocaleString();
-    li.append(n, v);
-    if (me && s.name === me.name && s.score === me.score) li.classList.add('me');
+    const li = boardRow(s);
+    if (s.me || (me && s.name === me.name && s.score === me.score)) { li.classList.add('me'); shown = true; }
     list.appendChild(li);
   });
+  if (you && !shown && you.rank > scores.length) {
+    const li = boardRow(you, '#' + you.rank);
+    li.classList.add('me');
+    list.appendChild(li);
+  }
   const hit = list.querySelector('.me');
   if (hit) hit.scrollIntoView({ block: 'nearest' });
 }
@@ -850,7 +863,9 @@ async function loadBoard() {
   $('lb').hidden = false;
   if (!$('lb-list').children.length) $('lb-list').innerHTML = '<li class="empty">Loading…</li>';
   try {
-    renderBoard(await leaderboard.top(10));
+    const { scores, you } = await leaderboard.top(10);
+    if (you && !savedName) savedName = you.name;
+    renderBoard(scores, null, you);
   } catch (err) {
     $('lb-list').innerHTML = '<li class="empty">Leaderboard unavailable right now</li>';
   }
@@ -878,11 +893,15 @@ $('lb-form').addEventListener('submit', async (e) => {
     savedName = name;
     try { localStorage.setItem('jq-name', name); } catch (err) { /* ignore */ }
     $('lb-form').hidden = true;
-    $('lb-msg').textContent = res.rank <= 10 ? `You're #${res.rank} on the board!` : `Saved! You're #${res.rank}.`;
+    const improved = res.improved !== false;
+    const best = res.best ?? lastRun.score;
+    $('lb-msg').textContent = improved
+      ? (res.rank <= 10 ? `New best! You're #${res.rank} on the board!` : `New best! You're #${res.rank}.`)
+      : `Your best is still ${Number(best).toLocaleString()} (#${res.rank}).`;
     $('lb-msg').hidden = false;
-    // the server cleans names, so match on the top-10 entry with this score
-    const mine = res.scores.find((s) => s.score === lastRun.score) || null;
-    renderBoard(res.scores, mine);
+    // older script versions don't flag `me`; fall back to matching this run's score
+    const mine = res.scores.some((x) => x.me) ? null : (res.scores.find((x) => x.score === lastRun.score) || null);
+    renderBoard(res.scores, mine, { name, score: best, rank: res.rank });
     lastRun = null;
   } catch (err) {
     $('lb-msg').textContent = err.message || 'Could not save score';
