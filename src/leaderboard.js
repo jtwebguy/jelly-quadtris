@@ -1,5 +1,5 @@
 // Leaderboard client for the Google Sheets / Apps Script backend.
-import { SCORES_URL } from './config.js?v=6';
+import { SCORES_URL } from './config.js?v=7';
 
 // A random ID for this browser, so each player keeps one row (their best score).
 function playerId() {

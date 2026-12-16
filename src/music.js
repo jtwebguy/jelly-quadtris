@@ -1,7 +1,7 @@
 // "Jelly Bounce" — an original, happy chiptune generated live with WebAudio.
 // Pulse-wave lead, 12.5% pulse arpeggio, triangle bass and noise drums,
 // scheduled ahead of time so it stays in time even when frames drop.
-import { audioOut } from './audio.js?v=6';
+import { audioOut } from './audio.js?v=7';
 
 const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
 function freq(name) {
