@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script type="importmap">
     {
       "imports": {
@@ -49,6 +49,15 @@
         <li><kbd>A</kbd>/<kbd>Q</kbd> spin core left &middot; <kbd>D</kbd>/<kbd>E</kbd> spin core right</li>
         <li><kbd>P</kbd> pause &middot; <kbd>M</kbd> sound &middot; <kbd>N</kbd> music</li>
       </ul>
+      <form id="lb-form" hidden>
+        <input id="lb-name" maxlength="12" placeholder="Your name" autocomplete="nickname" spellcheck="false">
+        <button type="submit" id="lb-save">Save score</button>
+      </form>
+      <p id="lb-msg" hidden></p>
+      <div id="lb" hidden>
+        <h3>Top scores</h3>
+        <ol id="lb-list"></ol>
+      </div>
       <button id="play">Play</button>
     </div>
   </div>
@@ -69,6 +78,6 @@
     <button id="pause" aria-label="Pause">&#x23F8;</button>
   </div>
 
-  <script type="module" src="src/main.js?v=3"></script>
+  <script type="module" src="src/main.js?v=4"></script>
 </body>
 </html>

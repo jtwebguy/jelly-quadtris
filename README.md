@@ -41,6 +41,16 @@ It also runs as-is on GitHub Pages. There's no build step: three.js loads from a
 - Scoring follows the usual Tetris values (100 / 300 / 500 / 800 × level), plus points for soft and hard drops. You level up every 10 lines, and pieces fall faster at each level.
 - The **Sides** mini-map shows how full each well is. The coloured edges on the core help you keep track of which side is which.
 
+## Leaderboard
+
+Scores are saved to a Google Sheet through a small Apps Script web app (`apps-script/Code.gs`). It adds rows of Date, Name, Score, Lines and Level to the sheet's first tab, and serves the top 10 as JSON. To connect it:
+
+1. Open the sheet, then **Extensions → Apps Script**, paste in `apps-script/Code.gs` and save.
+2. **Deploy → New deployment → Web app**, with *Execute as: Me* and *Who has access: Anyone*.
+3. Put the `/exec` URL into `src/config.js`.
+
+The leaderboard stays hidden while `SCORES_URL` is empty. Scores are sent by the browser, so someone determined could submit a fake one. The script rejects impossible scores, limits each name to one save every 10 seconds, and blocks spreadsheet formulas in names.
+
 ## Code
 
 - `src/logic.js` holds the game rules as plain JS with no rendering, so they can be tested in Node.

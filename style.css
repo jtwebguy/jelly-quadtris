@@ -135,6 +135,43 @@ kbd {
 }
 #play:active { transform: translateY(3px); box-shadow: 0 3px 0 #d93a72; }
 
+#lb-form { display: flex; gap: 8px; margin: 0 0 12px; }
+#lb-form[hidden], #lb[hidden], #lb-msg[hidden] { display: none; }
+#lb-name {
+  flex: 1; min-width: 0;
+  font: 600 16px 'Fredoka', sans-serif; color: var(--ink);
+  padding: 10px 14px; border-radius: 14px;
+  border: 2px solid #f0d6e6; background: #fff; outline: none;
+}
+#lb-name:focus { border-color: var(--accent); }
+#lb-save {
+  font: 700 15px 'Fredoka', sans-serif; color: #fff; border: 0; border-radius: 14px;
+  padding: 0 16px; background: linear-gradient(180deg, #8fd6ff, #3d9bff); cursor: pointer;
+}
+#lb-save:disabled { opacity: 0.6; cursor: default; }
+#lb-msg { margin: -4px 0 10px; font-weight: 600; color: var(--accent); }
+#lb { margin: 0 0 16px; text-align: left; }
+#lb h3 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-soft); text-align: center; }
+#lb-list {
+  list-style: none; margin: 0; padding: 0; max-height: 190px; overflow-y: auto;
+  counter-reset: rank; font-variant-numeric: tabular-nums;
+}
+#lb-list li {
+  counter-increment: rank; display: flex; gap: 10px; align-items: baseline;
+  padding: 4px 10px; border-radius: 10px; font-size: 15px;
+}
+#lb-list li:nth-child(odd) { background: rgba(240, 214, 230, 0.35); }
+#lb-list li::before { content: counter(rank); width: 1.6em; color: var(--ink-soft); font-weight: 600; }
+#lb-list li:nth-child(1)::before { content: '🥇'; }
+#lb-list li:nth-child(2)::before { content: '🥈'; }
+#lb-list li:nth-child(3)::before { content: '🥉'; }
+#lb-list .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#lb-list .s { font-weight: 700; }
+#lb-list li.me { background: #ffe0ee; outline: 2px solid var(--accent); }
+#lb-list li.empty { justify-content: center; color: var(--ink-soft); }
+#lb-list li.empty::before { content: none; }
+.keys.hide { display: none; }
+
 .corner { position: fixed; right: 24px; bottom: 20px; display: flex; gap: 8px; z-index: 4; }
 .corner button, #touch button {
   font: 600 20px 'Fredoka', sans-serif;

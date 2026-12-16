@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Game, W, D, N, TYPES, shapeCells, armToGrid, LOCK_DELAY, STONE, STALE_TIME } from './logic.js?v=3';
-import { sfx } from './audio.js?v=3';
-import { music } from './music.js?v=3';
+import { Game, W, D, N, TYPES, shapeCells, armToGrid, LOCK_DELAY, STONE, STALE_TIME } from './logic.js?v=4';
+import { sfx } from './audio.js?v=4';
+import { music } from './music.js?v=4';
+import { leaderboard } from './leaderboard.js?v=4';
 
 // ---------------------------------------------------------------- constants
 const HALF = (N - 1) / 2;
@@ -591,6 +592,8 @@ function startGame() {
   syncBlocks();
   state = 'play';
   overlay.classList.remove('show');
+  $('lb-form').hidden = true;
+  $('lb-msg').hidden = true;
   music.stop();
   music.setLevel(1);
   music.start(true);
@@ -686,7 +689,10 @@ function handleEvents() {
           $('ov-title').textContent = 'Sugar Crash!';
           $('ov-sub').textContent = `Score ${game.score.toLocaleString()} · ${game.lines} lines · best ${best.toLocaleString()}`;
           $('play').textContent = 'Play again';
+          document.querySelector('.keys').classList.add('hide');
+          showSubmit(game.score, game.lines, game.level);
           overlay.classList.add('show');
+          if (!$('lb-form').hidden) setTimeout(() => $('lb-name').focus(), 50);
         }, 700);
         break;
     }
@@ -748,6 +754,7 @@ function updateHeld(dt) {
 }
 
 addEventListener('keydown', (e) => {
+  if (e.target instanceof HTMLInputElement) return; // typing a name
   const a = KEYMAP[e.code];
   if (!a) return;
   e.preventDefault();
@@ -797,6 +804,9 @@ function togglePause() {
     state = 'pause';
     held.clear();
     music.stop();
+    document.querySelector('.keys').classList.remove('hide');
+    $('lb-form').hidden = true;
+    $('lb-msg').hidden = true;
     $('ov-title').textContent = 'Paused';
     $('ov-sub').textContent = 'Take a jelly break.';
     $('play').textContent = 'Resume';
@@ -807,6 +817,82 @@ function togglePause() {
     music.start();
   }
 }
+
+// ---------------------------------------------------------------- leaderboard
+let lastRun = null;
+let savedName = '';
+try { savedName = localStorage.getItem('jq-name') || ''; } catch (e) { /* storage unavailable */ }
+
+function renderBoard(scores, me = null) {
+  const list = $('lb-list');
+  list.textContent = '';
+  if (!scores.length) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = 'No scores yet. Be the first!';
+    list.appendChild(li);
+    return;
+  }
+  scores.forEach((s) => {
+    const li = document.createElement('li');
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = s.name;
+    const v = document.createElement('span'); v.className = 's'; v.textContent = Number(s.score).toLocaleString();
+    li.append(n, v);
+    if (me && s.name === me.name && s.score === me.score) li.classList.add('me');
+    list.appendChild(li);
+  });
+  const hit = list.querySelector('.me');
+  if (hit) hit.scrollIntoView({ block: 'nearest' });
+}
+
+async function loadBoard() {
+  if (!leaderboard.enabled) return;
+  $('lb').hidden = false;
+  if (!$('lb-list').children.length) $('lb-list').innerHTML = '<li class="empty">Loading…</li>';
+  try {
+    renderBoard(await leaderboard.top(10));
+  } catch (err) {
+    $('lb-list').innerHTML = '<li class="empty">Leaderboard unavailable right now</li>';
+  }
+}
+
+function showSubmit(score, lines, level) {
+  lastRun = { score, lines, level };
+  loadBoard();
+  if (!leaderboard.enabled || score <= 0) return;
+  $('lb-name').value = savedName;
+  $('lb-save').disabled = false;
+  $('lb-msg').hidden = true;
+  $('lb-form').hidden = false;
+}
+
+$('lb-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!lastRun) return;
+  const name = $('lb-name').value.trim();
+  if (!name) { $('lb-name').focus(); return; }
+  $('lb-save').disabled = true;
+  $('lb-save').textContent = 'Saving…';
+  try {
+    const res = await leaderboard.submit({ name, ...lastRun });
+    savedName = name;
+    try { localStorage.setItem('jq-name', name); } catch (err) { /* ignore */ }
+    $('lb-form').hidden = true;
+    $('lb-msg').textContent = res.rank <= 10 ? `You're #${res.rank} on the board!` : `Saved! You're #${res.rank}.`;
+    $('lb-msg').hidden = false;
+    // the server cleans names, so match on the top-10 entry with this score
+    const mine = res.scores.find((s) => s.score === lastRun.score) || null;
+    renderBoard(res.scores, mine);
+    lastRun = null;
+  } catch (err) {
+    $('lb-msg').textContent = err.message || 'Could not save score';
+    $('lb-msg').hidden = false;
+    $('lb-save').disabled = false;
+  }
+  $('lb-save').textContent = 'Save score';
+});
+
+loadBoard();
 
 // ---------------------------------------------------------------- loop
 let last = performance.now();
