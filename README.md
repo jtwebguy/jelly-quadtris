@@ -6,7 +6,9 @@ A squishy jelly core sits in the middle of the board with a well on each of its 
 
 ## Play
 
-Open `index.html` through any static web server, for example:
+**▶ Play online: https://jtwebguy.github.io/jelly-quadtris/**
+
+To run it locally, open `index.html` through any static web server, for example:
 
 ```bash
 npx serve .
